@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import time
 from typing import Any, Callable
+from urllib.parse import urlsplit
 
 import httpx
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 
 from . import auth
 from .catalog import Catalog
@@ -57,9 +59,19 @@ INSTRUCTIONS = """Local model gateway (Apple silicon, localhost). Models start o
 A call that needs a model that is not running waits for it to start (seconds; the first call after idle is slower)."""
 
 
+def transport_security(public_url: str | None) -> TransportSecuritySettings:
+    """The SDK's own DNS-rebinding defaults for a loopback host, plus the host of MLX_LOCAL_MODEL_SERVER_URL."""
+    hosts, origins = ["127.0.0.1:*", "localhost:*", "[::1]:*"], ["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"]
+    if public_url:
+        u = urlsplit(public_url)
+        hosts.append(u.netloc)
+        origins.append(f"{u.scheme}://{u.netloc}")
+    return TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts, allowed_origins=origins)
+
+
 def build_mcp(catalog: Catalog, get_supervisor: Callable[[], Supervisor], get_client: Callable[[], httpx.AsyncClient], token: str) -> FastMCP:
     mcp = FastMCP("local-models", instructions=INSTRUCTIONS, host=catalog.gateway.host, port=catalog.gateway.port,
-                  stateless_http=True, json_response=True)
+                  stateless_http=True, json_response=True, transport_security=transport_security(catalog.gateway.public_url))
 
     def fail(e: Exception) -> ToolError:
         err = map_errors(e)

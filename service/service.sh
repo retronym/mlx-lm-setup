@@ -17,7 +17,7 @@ write_plist() {
   <key>Label</key><string>$LABEL</string>
   <key>ProgramArguments</key><array><string>$ROOT/service/run.sh</string></array>
   <key>WorkingDirectory</key><string>$ROOT</string>
-  <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>${MLX_LOCAL_MODEL_SERVER_URL:+<key>MLX_LOCAL_MODEL_SERVER_URL</key><string>$MLX_LOCAL_MODEL_SERVER_URL</string>}</dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
   <key>ThrottleInterval</key><integer>15</integer>

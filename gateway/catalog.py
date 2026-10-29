@@ -5,10 +5,12 @@ never built from a request), so the gateway can only ever launch what the catalo
 """
 from __future__ import annotations
 
+import os
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import urlsplit
 
 from .profiles import Profile, parse_profiles
 
@@ -33,6 +35,12 @@ class GatewaySettings:
     pressure_window_s: float = 30.0   # swap growth is measured over this window
     swap_growth_gb: float = 1.0       # evict if swap grew by at least this much within the window
     min_free_pct: int = 12            # evict if macOS free-memory percentage drops below this (0 disables)
+    public_url: str | None = None     # MLX_LOCAL_MODEL_SERVER_URL: where people reach the gateway (e.g. a portless https://mlxlocal.localhost alias)
+
+    @property
+    def url(self) -> str:
+        """Base URL for people (printed, opened in the browser); the direct loopback address unless MLX_LOCAL_MODEL_SERVER_URL says otherwise."""
+        return self.public_url or f"http://{self.host}:{self.port}"
 
 
 @dataclass(frozen=True)
@@ -220,6 +228,11 @@ def parse(data: dict, base_dir: Path) -> Catalog:
         raise CatalogError("[gateway].pressure_eviction must be true or false")
     if gs.host not in ("127.0.0.1", "localhost", "::1"):
         raise CatalogError("[gateway].host must be a loopback address (the gateway is localhost-only)")
+    if public := os.environ.get("MLX_LOCAL_MODEL_SERVER_URL"):
+        u = urlsplit(public.rstrip("/"))
+        if u.scheme not in ("http", "https") or not u.hostname or u.path or not (u.hostname == "localhost" or u.hostname.endswith(".localhost")):
+            raise CatalogError(f"MLX_LOCAL_MODEL_SERVER_URL={public!r}: expected http(s)://<name>.localhost[:port] (a loopback name, no path)")
+        gs = replace(gs, public_url=public.rstrip("/"))
     raw = data.get("backends", {})
     if not raw:
         raise CatalogError("no [backends.*] defined")

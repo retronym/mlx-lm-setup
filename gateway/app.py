@@ -51,23 +51,28 @@ class LocalOnly:
 
     * Host must be a loopback name WITH the gateway's port  -> otherwise 421 (blocks DNS rebinding).
     * Origin, if present, must be a loopback origin          -> otherwise 403 (blocks other websites in the browser).
+    The host of MLX_LOCAL_MODEL_SERVER_URL (a *.localhost name, e.g. a portless proxy alias) passes both checks too.
       Allowed origins get CORS headers; OPTIONS preflights are answered here.
     The MCP SDK applies a similar Host check to /mcp only; this covers every route.
     """
 
-    def __init__(self, app, port: int):
+    def __init__(self, app, port: int, public_url: str | None = None):
         self.app, self.port = app, port
+        self.public = urlsplit(public_url) if public_url else None
 
     def host_ok(self, host: str) -> bool:
+        if self.public and host.lower() == self.public.netloc.lower():
+            return True
         name, _, port = host.rpartition(":") if not host.endswith("]") else (host, "", "")
         return name.lower() in LOOPBACK and port == str(self.port)
 
-    @staticmethod
-    def origin_ok(origin: str) -> bool:
+    def origin_ok(self, origin: str) -> bool:
         try:
             u = urlsplit(origin)
         except ValueError:
             return False
+        if self.public and (u.scheme, u.netloc.lower()) == (self.public.scheme, self.public.netloc.lower()):
+            return True
         host = f"[{u.hostname}]" if u.hostname and ":" in u.hostname else (u.hostname or "")
         return u.scheme in ("http", "https") and host in LOOPBACK
 
@@ -590,6 +595,16 @@ def create_app(catalog: Catalog, supervisor: Supervisor | None = None, *, read_t
             return JSONResponse({"error": "not found"}, status_code=404)
         return FileResponse(WEB / "vendor" / name, media_type="text/javascript", headers={"X-Content-Type-Options": "nosniff"})
 
+    async def favicon(request: Request):
+        return FileResponse(WEB / "favicon.svg", media_type="image/svg+xml", headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "max-age=86400"})
+
+    def agent_doc(name: str, media_type: str):
+        # Guides for agents (llms.txt, a Claude Code skill); {{URL}} becomes the URL people reach the gateway at.
+        async def serve(request: Request):
+            text = (WEB / name).read_text(encoding="utf-8").replace("{{URL}}", catalog.gateway.url)
+            return Response(text, media_type=media_type, headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+        return serve
+
     async def healthz(request: Request):
         return JSONResponse({"status": "ok"})
 
@@ -643,12 +658,17 @@ def create_app(catalog: Catalog, supervisor: Supervisor | None = None, *, read_t
         Route("/search", page("search.html"), methods=["GET"]),
         Route("/admin", page("admin.html"), methods=["GET"]),
         Route("/vendor/{name}", vendor, methods=["GET"]),
+        Route("/favicon.svg", favicon, methods=["GET"]),
+        Route("/favicon.ico", favicon, methods=["GET"]),             # browsers ask for this before reading <link rel=icon>
+        Route("/llms.txt", agent_doc("llms.txt", "text/plain; charset=utf-8"), methods=["GET"]),
+        Route("/llm.txt", agent_doc("llms.txt", "text/plain; charset=utf-8"), methods=["GET"]),
+        Route("/skill.md", agent_doc("skill.md", "text/markdown; charset=utf-8"), methods=["GET"]),
         Route("/healthz", handler(healthz), methods=["GET"]),
     ]
     mcp = build_mcp(catalog, sup, client, token)
     routes.append(Mount("/", app=mcp.streamable_http_app()))       # /mcp, after our own routes
     app = Starlette(routes=routes, lifespan=lifespan)
-    wrapped = LocalOnly(app, catalog.gateway.port)
+    wrapped = LocalOnly(app, catalog.gateway.port, catalog.gateway.public_url)
     wrapped.starlette = app                                         # for tests / later route additions
     wrapped.stopping = stopping                                     # the server sets this on SIGTERM/SIGINT
     return wrapped

@@ -4,6 +4,7 @@ uv = "latest"
 
 [env]
 UV_PYTHON = "{{config_root}}/.venv/bin/python"
+MLX_LOCAL_MODEL_SERVER_URL = "https://mlxlocal.localhost"   # portless alias for the gateway (portless alias mlxlocal 8090); unset to print 127.0.0.1:8090
 
 [tasks.setup]
 description = "Create .venv with the gateway's dependencies"
@@ -65,7 +66,7 @@ depends = ["setup"]
 run = ".venv/bin/python -m gateway.live_check"
 
 [tasks.gateway]
-description = "Run the gateway in the foreground on 127.0.0.1:8090 (the service tasks run it as a login service)"
+description = "Run the gateway in the foreground on 127.0.0.1:8090, reached at $MLX_LOCAL_MODEL_SERVER_URL (the service tasks run it as a login service)"
 depends = ["setup"]
 run = ".venv/bin/python -m gateway"
 

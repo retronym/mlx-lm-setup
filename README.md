@@ -7,6 +7,7 @@
 - **In the browser:** the pages below.
 - **From Claude Code:** the gateway's MCP server delegates cheap, bounded, checkable work to local models; the hosted model keeps design and hard reasoning.
 - **From code:** an OpenAI-compatible API at `/v1`, plus `/api/*` endpoints for each capability.
+- **For agents:** `/llms.txt` indexes the APIs and pages; `/skill.md` is a Claude Code skill with curl calls for each endpoint (`curl -s https://mlxlocal.localhost/skill.md > ~/.claude/skills/local-models/SKILL.md`).
 
 | Capability | Page | MCP tools | What it's for |
 |---|---|---|---|
@@ -25,7 +26,8 @@ Quick start (needs `brew install mlx-lm`; details under [Chat and MCP](#chat-and
 
 ```bash
 mise run setup && mise run service-install   # the gateway as a login service (or: mise run gateway &)
-open http://127.0.0.1:8090/
+portless alias mlxlocal 8090                 # once: https://mlxlocal.localhost (mise sets MLX_LOCAL_MODEL_SERVER_URL to it)
+open https://mlxlocal.localhost/
 ```
 
 ## Why
@@ -117,7 +119,8 @@ Alice in Wonderland annotated phrase by phrase: a decision model and an LLM scor
 brew install mlx-lm                  # one-time
 mise run service-install             # the gateway as a launchd login service (also service-status, -logs, -restart, -uninstall, wrapping service/service.sh); or run it by hand:
 mise run gateway &                  # chat site, admin site, MCP, OpenAI-compatible API on 127.0.0.1:8090
-open http://127.0.0.1:8090/          # home: a panel per page, live model state and memory
+portless alias mlxlocal 8090         # once: https://mlxlocal.localhost via the portless proxy. MLX_LOCAL_MODEL_SERVER_URL (set in mise.toml) is the URL the gateway prints and accepts as Host/Origin; unset, it prints 127.0.0.1:8090
+open https://mlxlocal.localhost/     # home: a panel per page, live model state and memory
 mise run admin                       # admin site, authenticated (opens your browser; token travels in the URL fragment only)
 ./ask.sh "Summarize" < Foo.scala     # one-shot through the gateway
 ./serve.sh &                         # optional, independent of the gateway: a plain mlx_lm.server on :8080 (use ./ask.sh "..." 8080)

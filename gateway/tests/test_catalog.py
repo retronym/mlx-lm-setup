@@ -1,4 +1,5 @@
-import tempfile, unittest
+import os, tempfile, unittest
+from unittest import mock
 from pathlib import Path
 from gateway.catalog import CatalogError, load, parse
 
@@ -74,6 +75,15 @@ class CatalogTests(unittest.TestCase):
         c = load(Path(__file__).resolve().parents[2] / "gateway.toml")
         self.assertLessEqual({"qwen3-coder", "openjev-4b", "jevstyle-2b"}, set(c.backends))   # the catalog grows; don't pin the set
         self.assertEqual(c.gateway.port, 8090)
+
+    def test_public_url_from_the_environment(self):
+        with mock.patch.dict(os.environ, {"MLX_LOCAL_MODEL_SERVER_URL": ""}):
+            self.assertEqual(parse(OK, BASE).gateway.url, "http://127.0.0.1:8090")
+        with mock.patch.dict(os.environ, {"MLX_LOCAL_MODEL_SERVER_URL": "https://mlxlocal.localhost/"}):
+            self.assertEqual(parse(OK, BASE).gateway.url, "https://mlxlocal.localhost")
+        for url in ("https://evil.example", "https://mlxlocal.localhost/x", "ftp://mlxlocal.localhost", "mlxlocal.localhost"):
+            with mock.patch.dict(os.environ, {"MLX_LOCAL_MODEL_SERVER_URL": url}), self.assertRaises(CatalogError, msg=url):
+                parse(OK, BASE)
 
     def test_defaults_and_overrides(self):
         d = bad(**{"backends__a__start_timeout_s": 5, "backends__a__concurrency": 2})

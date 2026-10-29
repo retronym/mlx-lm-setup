@@ -33,7 +33,7 @@ def acquire_instance_lock(state_dir) -> int:
 
 def admin_url(cat, token: str) -> str:
     """Admin page URL with the token in the fragment: browsers never send a fragment over the network or into logs."""
-    return f"http://{cat.gateway.host}:{cat.gateway.port}/admin#token={token}"
+    return f"{cat.gateway.url}/admin#token={token}"
 
 
 def main(argv=None) -> None:
@@ -51,7 +51,7 @@ def main(argv=None) -> None:
         import webbrowser
         from . import auth
         webbrowser.open(admin_url(cat, auth.load_or_create(cat.state_path() / "token")))
-        print(f"opened http://{cat.gateway.host}:{cat.gateway.port}/admin")
+        print(f"opened {cat.gateway.url}/admin")
         return
     if a.command == "url":
         print(f"http://{cat.gateway.host}:{cat.gateway.port}/mcp")
@@ -99,7 +99,7 @@ def main(argv=None) -> None:
             t.cancel()
 
     lock_fd = acquire_instance_lock(cat.state_path())             # noqa: F841  (held until the process exits)
-    print(f"gateway on http://{cat.gateway.host}:{cat.gateway.port}  backends: {', '.join(cat.backends)}", flush=True)
+    print(f"gateway on {cat.gateway.url}  backends: {', '.join(cat.backends)}", flush=True)
     asyncio.run(serve())
 
 

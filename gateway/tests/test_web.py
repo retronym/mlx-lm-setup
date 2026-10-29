@@ -5,7 +5,7 @@ import httpx
 import uvicorn
 
 from gateway.__main__ import admin_url
-from gateway.app import WEB, create_app
+from gateway.app import WEB, LocalOnly, create_app
 from gateway.supervisor import State, Supervisor
 from gateway.tests.test_supervisor import catalog, until
 
@@ -192,13 +192,31 @@ class WebTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotRegex(html, r"""url\(\s*["']?https?://""", name)
             self.assertNotRegex(html, r"""fetch\(\s*["']https?://""", name)
 
+    async def test_agent_docs_name_the_gateway_url(self):
+        for path, kind in (("/llms.txt", "text/plain"), ("/llm.txt", "text/plain"), ("/skill.md", "text/markdown"), ("/favicon.ico", "image/svg+xml")):
+            r = await self.http.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            self.assertTrue(r.headers["content-type"].startswith(kind), path)
+        r = await self.http.get("/skill.md")
+        self.assertTrue(r.text.startswith("---\nname: local-models\n"))
+        self.assertIn(f"Base URL: `{self.cat.gateway.url}`", r.text)
+        self.assertNotIn("{{URL}}", r.text)
+
+    async def test_public_url_host_and_origin_are_allowed(self):
+        lo = LocalOnly(None, self.port, "https://mlxlocal.localhost")
+        self.assertTrue(lo.host_ok("mlxlocal.localhost"))
+        self.assertTrue(lo.origin_ok("https://mlxlocal.localhost"))
+        self.assertFalse(lo.host_ok("other.localhost"))
+        self.assertFalse(lo.origin_ok("http://mlxlocal.localhost"))                      # scheme must match too
+        self.assertFalse(LocalOnly(None, self.port).host_ok("mlxlocal.localhost"))
+
     async def test_pages_respect_the_host_policy(self):
         r = await self.http.get("/admin", headers={"Host": "evil.example"})
         self.assertEqual(r.status_code, 421)
 
     def test_admin_url_carries_the_token_in_the_fragment_only(self):
         url = admin_url(self.cat, "secret-token")
-        self.assertEqual(url, f"http://127.0.0.1:{self.port}/admin#secret-token".replace("#secret-token", "#token=secret-token"))
+        self.assertEqual(url, f"{self.cat.gateway.url}/admin#token=secret-token")
         self.assertNotIn("?", url)                                                              # a query string would be sent to the server
 
 
