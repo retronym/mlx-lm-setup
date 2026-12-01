@@ -115,7 +115,7 @@
   .dlist { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; }
   .dlist > div { padding: 6px 12px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; font-size: 13px; } .dlist > div:first-child { border-top: 0; }
   .dlist .r { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .dlist > .it { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 1px 10px; align-items: baseline; } .dlist > .it .r { grid-column: 2; margin-left: 0; }
+  .dlist > .it { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 1px 10px; align-items: baseline; } .dlist > .it .r { grid-column: 2; margin-left: 0; }
   .dlist > .it.nk { grid-template-columns: minmax(0, 1fr); } .it.nk .what, .it.nk .extra, .it.nk .r { grid-column: 1; }
   .it .what { grid-column: 2; min-width: 0; } .it .extra { grid-column: 2; display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: center; margin-top: 2px; } .it .extra:empty { display: none; }
   .it .kind { color: var(--muted); font-size: 12px; } .it .kind.open { color: var(--ok); } .it .kind .chip { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
@@ -123,18 +123,39 @@
   .dlist > .pr { display: grid; }
   .chart, .strip { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 4px; } .chart svg, .strip svg { display: block; width: 100%; overflow: visible; }
   .chart .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); padding-bottom: 4px; } .chart .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; background: var(--c); }
-  .pr { display: grid; grid-template-columns: 56px minmax(0, 1fr) max-content; gap: 2px 12px; padding: 9px 12px; border-top: 1px solid var(--line); align-items: start; } .pr:first-child { border-top: 0; }
+  .pr { display: grid; grid-template-columns: 76px minmax(0, 1fr) max-content; gap: 2px 12px; padding: 9px 12px; border-top: 1px solid var(--line); align-items: start; } .pr:first-child { border-top: 0; }
   .pr.flash { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   .pr .num { color: var(--muted); font: 12.5px ui-monospace, Menlo, monospace; text-decoration: none; }
-  .pr .flags { white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 12px; text-align: right; } .pr .flags .ok { color: var(--ok); } .pr .flags .bad { color: var(--bad); } .pr .flags .warn { color: var(--warn); } .pr .flags .dim { color: var(--muted); }
+  .pr .flags { white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 12px; text-align: right; } .pr .flags .dim { color: var(--muted); }
   .pr .sub { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; color: var(--muted); margin-top: 2px; } .pr .sub b { color: var(--ink); font-weight: 600; }
   .rd { font-size: 12px; font-weight: 600; color: var(--c); } .rd::before { content: "●"; margin-right: 5px; } .rd small { font-weight: 400; color: var(--muted); }
   .chip { font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; white-space: nowrap; } .chip.me { border-color: var(--accent); color: var(--accent); } .chip.rng { border-color: var(--ok); color: var(--ok); }
   .chip.fo { text-decoration: none; color: var(--muted); border-style: dashed; } .chip.fo:hover { color: var(--accent); }
   .chip.jd { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); } .chip.tw { text-decoration: none; color: var(--muted); } .chip.tw:hover { color: var(--accent); } .jdbox { display: inline-flex; gap: 4px; margin-left: 8px; }
-  @media (max-width: 640px) { .pr { grid-template-columns: 48px minmax(0, 1fr); } .pr .flags { grid-column: 2; flex-direction: row; align-items: baseline; gap: 10px; text-align: left; } }
+  @media (max-width: 640px) { .pr { grid-template-columns: 70px minmax(0, 1fr); } .pr .flags { grid-column: 2; flex-direction: row; align-items: baseline; gap: 10px; text-align: left; } }
   [hidden] { display: none !important; }
   .logo { display: inline-flex; color: var(--ink); margin-right: 6px; vertical-align: middle; } .logo svg { display: block; }
+  /* GitHub (Primer) state colours and octicons, so issue / PR / CI state reads the way it does on github.com */
+  :root { --gh-open: #1a7f37; --gh-closed: #d1242f; --gh-done: #8250df; --gh-neutral: #59636e; --gh-attn: #9a6700;
+          --gh-open-bg: #1f883d; --gh-closed-bg: #cf222e; --gh-done-bg: #8250df; --gh-neutral-bg: #59636e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --gh-open: #3fb950; --gh-closed: #f85149; --gh-done: #ab7df8; --gh-neutral: #9198a1; --gh-attn: #d29922;
+            --gh-open-bg: #238636; --gh-closed-bg: #da3633; --gh-done-bg: #8957e5; --gh-neutral-bg: #656c76; }
+  }
+  svg.oi { width: 16px; height: 16px; fill: currentColor; vertical-align: text-bottom; flex: none; } svg.oi.sm { width: 12px; height: 12px; vertical-align: -1px; }
+  .gh-open { color: var(--gh-open); } .gh-closed { color: var(--gh-closed); } .gh-merged, .gh-done { color: var(--gh-done); } .gh-draft, .gh-skip { color: var(--gh-neutral); } .gh-attn { color: var(--gh-attn); }
+  .ghl { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; line-height: 20px; padding: 0 8px; border-radius: 2em; color: #fff; white-space: nowrap; align-self: center; }
+  .ghl.gh-open { background: var(--gh-open-bg); } .ghl.gh-closed { background: var(--gh-closed-bg); } .ghl.gh-merged, .ghl.gh-done { background: var(--gh-done-bg); } .ghl.gh-draft, .ghl.gh-skip { background: var(--gh-neutral-bg); }
+  .ghl, .ghl.gh-open, .ghl.gh-closed, .ghl.gh-merged, .ghl.gh-done, .ghl.gh-draft { color: #fff; }
+  a.ref { color: inherit; text-decoration: none; font-weight: 500; } a.ref:hover { color: #0969da; text-decoration: underline; }
+  @media (prefers-color-scheme: dark) { a.ref:hover { color: #4493f8; } }
+  .ref .oi { margin-right: 3px; }
+  .pr .num { display: inline-flex; align-items: center; gap: 5px; }
+  .pr .flags > span { display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end; }
+  .pr .flags .ok { color: var(--gh-open); } .pr .flags .bad { color: var(--gh-closed); } .pr .flags .warn { color: var(--gh-attn); }
+  .diffstat .add { color: var(--gh-open); font-weight: 600; } .diffstat .del { color: var(--gh-closed); font-weight: 600; }
+  .pr .sub a.who { color: var(--ink); font-weight: 600; text-decoration: none; } .pr .sub a.who:hover { color: #0969da; text-decoration: underline; }
+  .rv { display: inline-flex; align-items: center; gap: 2px; }
 </style>
 </head>
 <body>
@@ -405,7 +426,7 @@ function relatedBox(d) {                                                        
     const item = el("div", "hit rel"); item.style.setProperty("--c", r.color);
     const top = el("div", "top");
     top.append(el("span", "badge", r.label));
-    if (r.state === "closed" || r.state === "merged") top.append(el("span", "badge closed", r.state));
+    { const st = stateLabel(r.kind, r.state); if (st) top.append(st); }
     top.append(ghLink("title", r.title, r.url));
     const via = el("div", "whom");
     r.via.slice(0, 2).forEach((v, i) => {
@@ -423,7 +444,7 @@ function render(d) {
     const box = el("div", "hit"); box.style.setProperty("--c", h.color);
     const top = el("div", "top");
     top.append(el("span", "n", i + 1), el("span", "badge", h.label));
-    if (h.state === "closed" || h.state === "merged") top.append(el("span", "badge closed", h.state));
+    { const st = stateLabel(["comment", "review"].includes(h.kind) ? h.thread?.kind : h.kind, h.state); if (st) top.append(st); }
     const a = el("a", "title", h.title); a.rel = "noopener noreferrer"; a.target = "_blank";
     if (outbound(h.url)) a.href = h.url;
     top.append(a);
@@ -561,12 +582,12 @@ function renderAsk(d) {
   const cards = (d.answers || []).map((a, i) => {
     const box = el("div", "hit"), top = el("div", "top"), [say, cls] = SAY[a.verdict ?? null];
     top.append(el("span", "n", i + 1), el("span", `badge ${cls}`, say), el("span", "badge closed", a.kind));
-    if (a.state) top.append(el("span", a.state === "open" ? "badge open" : "badge closed", a.state));
+    { const st = stateLabel(a.kind, a.state); if (st) top.append(st); }
     const t = el("a", "title", a.title); t.rel = "noopener noreferrer"; t.target = "_blank";
     if (outbound(a.url || "")) t.href = a.url;
     top.append(t);
     box.append(top);
-    if (a.via) box.append(el("div", "meta", `reached through the issue it closes: ${a.via.replace(/^closes /, "")}`));
+    if (a.via) { const v = el("div", "meta", "reached through the issue it closes: "); v.append(refLink(a.via.replace(/^closes /, ""))); box.append(v); }
     if (a.quote) box.append(el("blockquote", "q", a.quote));
     if (a.reason) box.append(el("div", "meta", a.reason));
     box.append(el("div", "url", a.url || a.ref));
@@ -713,10 +734,45 @@ const NB_KINDS = { outliers: DOC_KINDS, duplicates: [["issue", "issue ↔ issue"
 const ITEM_KIND = { issue: "issue", pr: "PR", commit: "commit", file: "file", release: "release", tag: "tag", topic: "forum" };
 const fill = (sel, opts, value) => { sel.replaceChildren(...opts.map(([v, t]) => Object.assign(el("option", "", t), { value: v }))); sel.value = opts.some(o => o[0] === value) ? value : opts[0][0]; };
 const ghLink = (cls, text, url) => { const a = el("a", cls, text); a.rel = "noopener noreferrer"; a.target = "_blank"; if (outbound(url)) a.href = url; return a; };
+// Primer octicons (MIT, github.com/primer/octicons), 16px grid
+const OCTI = {
+  pr: "M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z",
+  merged: "M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z",
+  prClosed: "M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 5.5a.75.75 0 0 1 .75.75v3.378a2.251 2.251 0 1 1-1.5 0V7.25a.75.75 0 0 1 .75-.75Zm-2.03-5.273a.75.75 0 0 1 1.06 0l.97.97.97-.97a.748.748 0 0 1 1.265.332.75.75 0 0 1-.205.729l-.97.97.97.97a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-.97-.97-.97.97a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l.97-.97-.97-.97a.75.75 0 0 1 0-1.06ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z",
+  prDraft: "M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 14a2.25 2.25 0 1 1 0-4.5 2.25 2.25 0 0 1 0 4.5ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM14 7.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm0-4.25a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z",
+  issue: "M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z",
+  issueClosed: "M11.28 6.78a.75.75 0 0 0-1.06-1.06L7.25 8.69 5.78 7.22a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l3.5-3.5ZM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0Zm-1.5 0a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0Z",
+  check: "M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z",
+  x: "M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z",
+  dot: "M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z",
+  alert: "M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z",
+  skip: "M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z",
+};
+function octicon(name, cls = "") {
+  const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+  s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", `oi ${cls}`.trim()); p.setAttribute("d", OCTI[name]); s.append(p); return s;
+}
+function ghState(kind, state, draft) {                                            // [icon, colour class, word] the way GitHub shows an issue or PR state; null for other kinds
+  if (kind === "pr") return state === "merged" ? ["merged", "gh-merged", "Merged"] : state === "closed" ? ["prClosed", "gh-closed", "Closed"] : draft ? ["prDraft", "gh-draft", "Draft"] : state === "open" ? ["pr", "gh-open", "Open"] : null;
+  if (kind === "issue") return state === "closed" ? ["issueClosed", "gh-done", "Closed"] : state === "open" ? ["issue", "gh-open", "Open"] : null;
+  return null;
+}
+function stateLabel(kind, state, draft) {                                         // GitHub's filled state pill
+  const g = ghState(kind, state, draft); if (!g) return state ? el("span", "badge closed", state) : null;
+  const s = el("span", `ghl ${g[1]}`); s.append(octicon(g[0], "sm"), g[2]); return s;
+}
+function stateIcon(kind, state, draft) {
+  const g = ghState(kind, state, draft); if (!g) return null;
+  const i = octicon(g[0], g[1]); const t = document.createElementNS("http://www.w3.org/2000/svg", "title"); t.textContent = `${g[2]} ${kind === "pr" ? "pull request" : "issue"}`; i.prepend(t); return i;
+}
+function refLink(ref, url, icon) {                                                // `owner/repo#123` as a link; /issues/ redirects to /pull/ for a PR
+  const m = /^([\w.-]+\/[\w.-]+)#(\d+)$/.exec(ref);
+  const a = ghLink("ref", ref, url || (m ? `${GITHUB}${m[1]}/issues/${m[2]}` : "")); if (icon) a.prepend(icon); return a;
+}
 function itemRow(it) {
   const row = el("div", "item");
   row.append(el("span", "badge", it.project), el("span", "badge", ITEM_KIND[it.kind] || it.kind));
-  if (it.state) row.append(it.state === "open" ? el("span", "badge open", "open") : el("span", "badge closed", it.state));      // only issues and PRs have one
+  { const st = stateLabel(it.kind, it.state); if (st) row.append(st); }      // only issues and PRs have one
   row.append(ghLink("title", it.title, it.url));
   if (it.created) { const w = el("span", "when"); w.append(timeEl(it.created)); w.title = it.created.slice(0, 10); row.append(w); }
   return row;
@@ -989,7 +1045,7 @@ function forumChips(box, topics) {                                              
   for (const t of topics || []) { const a = ghLink("chip fo", `forum: ${t.title.length > 48 ? t.title.slice(0, 47) + "…" : t.title}`, t.url); a.title = t.title; box.append(a); }
 }
 function twinChips(box, twins) {
-  for (const t of twins || []) { const a = ghLink("chip tw", `≈ ${t.ref.replace(/^.*\//, "")} ${t.sim.toFixed(2)} ${t.state}`, t.url); a.title = `similar ${t.kind}: ${t.title}`; box.append(a); }
+  for (const t of twins || []) { const a = ghLink("chip tw", `≈ ${t.ref.replace(/^.*\//, "")} ${t.sim.toFixed(2)}`, t.url); const i = stateIcon(t.kind, t.state); if (i) { i.classList.add("sm"); a.insertBefore(i, a.firstChild.nextSibling); } a.title = `similar ${t.kind} (${t.state}): ${t.title}`; box.append(a); }
 }
 function applyJudge(key) { for (const box of document.querySelectorAll("[data-judge]")) if (box.dataset.judge === key) judgeChips(box, DASH.judge.get(key)); }
 async function judgeAll(d, seq) {                                                  // the slow part, after the facts are on screen: label open PRs and new issues, a few per request
@@ -1015,28 +1071,34 @@ function setMeta() { const m = $("dash-meta"); m.textContent = [m.dataset.facts,
 function prRow(p, multi) {
   const r = el("div", "pr"); r.id = "pr-" + prKey(p).replace(/\W/g, "-");
   const s = p.state, me = DASH.me;
-  r.append(ghLink("num", `#${p.number}`, p.url));
+  const num = ghLink("num", `#${p.number}`, p.url); num.prepend(stateIcon("pr", "open", s?.draft)); r.append(num);
   const mid = el("div"), rd = el("div", "rd"); rd.style.setProperty("--c", `var(${READY[p.readiness]})`); rd.title = READY_TIP[p.readiness];
   rd.append(p.readiness, " ", Object.assign(el("small", "", `· ${p.reason}`), {})); mid.append(ghLink("title", p.title, p.url), rd);
   const jd = el("span", "jdbox"); jd.dataset.judge = prKey(p); judgeChips(jd, DASH.judge.get(prKey(p))); rd.append(jd);
-  const sub = el("div", "sub"), by = el("span"); by.append(el("b", "", p.author || "?")); if (me && p.author === me) by.append(" ", el("span", "chip me", "me")); sub.append(by);
+  const sub = el("div", "sub"), by = el("span"); by.append(p.author ? ghLink("who", p.author, GITHUB + encodeURIComponent(p.author)) : el("b", "", "?")); if (me && p.author === me) by.append(" ", el("span", "chip me", "me")); sub.append(by);
   if (multi) sub.append(el("span", "chip", p.repo));
   if (p.touched) sub.append(Object.assign(el("span", "chip rng", "active in range"), { title: "updated within the selected range" }));
   for (const l of p.labels) sub.append(el("span", "chip", l));
   if (s?.milestone) sub.append(el("span", "", s.milestone));
   if (s?.base && !/^(main|master|2\.13\.x)$/.test(s.base)) sub.append(el("span", "", `→ ${s.base}`));
   if (s?.requested?.length) sub.append(el("span", "", "requested: " + s.requested.join(", ")));
-  if (s?.reviews?.length) sub.append(el("span", "", "reviewed: " + s.reviews.map(x => `${x.who} ${{ APPROVED: "✓", CHANGES_REQUESTED: "✕" }[x.state] || "·"}`).join(", ")));
+  if (s?.reviews?.length) {
+    const rv = el("span", "", "reviewed: ");
+    s.reviews.forEach((x, i) => { const w = el("span", "rv", (i ? ", " : "") + x.who); const ic = { APPROVED: ["check", "gh-open"], CHANGES_REQUESTED: ["x", "gh-closed"] }[x.state]; if (ic) w.append(octicon(ic[0], `sm ${ic[1]}`)); w.title = (x.state || "commented").toLowerCase().replace("_", " "); rv.append(w); });
+    sub.append(rv);
+  }
   if (p.comments) sub.append(el("span", "", `${p.comments} comment${p.comments > 1 ? "s" : ""}`));
-  if (p.closes.length) sub.append(el("span", "", "closes " + p.closes.join(", ")));
+  if (p.closes.length) { const c = el("span", "", "closes "); p.closes.forEach((x, i) => c.append(...(i ? [", "] : []), refLink(x))); sub.append(c); }
   twinChips(sub, p.twins);
   forumChips(sub, p.forum);
   mid.append(sub); r.append(mid);
   const fl = el("div", "flags");
   if (s) {
-    const ci = { pass: ["ok", "✓ CI passing"], fail: ["bad", "✕ CI failing"], pending: ["warn", "● CI running"], none: ["dim", "– no CI"] }[s.ci] || ["dim", s.ci];
-    const mg = { MERGEABLE: ["ok", "✓ mergeable"], CONFLICTING: ["bad", "✕ conflicts"] }[s.mergeable] || ["dim", "? mergeability"];
-    fl.append(el("span", ci[0], ci[1]), el("span", mg[0], mg[1]), el("span", "dim", `+${s.add} −${s.del} · ${s.files}f`));
+    const flag = ([cls, icon, text, tip]) => { const f = el("span", cls, text); if (icon) f.prepend(octicon(icon)); if (tip) f.title = tip; return f; };
+    const ci = { pass: ["ok", "check", "CI passing", "All checks have passed"], fail: ["bad", "x", "CI failing", "Some checks were not successful"], pending: ["warn", "dot", "CI running", "Some checks haven't completed yet"], none: ["dim", null, "no CI"] }[s.ci] || ["dim", null, s.ci];
+    const mg = { MERGEABLE: ["ok", "check", "mergeable", "No conflicts with base branch"], CONFLICTING: ["bad", "alert", "conflicts", "This branch has conflicts that must be resolved"] }[s.mergeable] || ["dim", null, "mergeability unknown"];
+    const ds = el("span", "dim diffstat"); ds.append(el("span", "add", `+${s.add}`), " ", el("span", "del", `−${s.del}`), ` · ${s.files} file${s.files === 1 ? "" : "s"}`);
+    fl.append(flag(ci), flag(mg), ds);
   } else fl.append(Object.assign(el("span", "dim", "GitHub state not fetched yet"), { title: "the next sync stores CI, mergeability, reviews and size" }));
   fl.append(Object.assign(el("span", "dim", `upd ${relTime(p.updated)}`), { title: `opened ${p.created.slice(0, 10)}` })); r.append(fl);
   return r;
@@ -1073,9 +1135,9 @@ function renderDash(judge = true) {
   kids.push(dashSec(`Open PRs · ${shown.length} of ${prs.length}`, lanes, dashStrip(prs, p => { const r = document.getElementById("pr-" + prKey(p).replace(/\W/g, "-")); if (r) { r.scrollIntoView({ block: "center", behavior: "smooth" }); r.classList.add("flash"); setTimeout(() => r.classList.remove("flash"), 1400); } }), search, list));
   // what happened
   const cols = el("div", "dcols"), li = (rows) => { const l = el("div", "dlist"); l.append(...(rows.length ? rows : [el("div", "", "Nothing in this range.")])); return l; };
-  cols.append(dashSec("Hottest threads", li(d.hot_threads.map(h => dashItem(h.state, ghLink("title", `${h.title}`, h.url), [el("span", "kind", `${h.repo}#${h.number}`)], `${h.comments} comments`)))),
+  cols.append(dashSec("Hottest threads", li(d.hot_threads.map(h => dashItem(stateIcon(h.kind, h.state) || h.state, ghLink("title", `${h.title}`, h.url), [refLink(`${h.repo}#${h.number}`, h.url)], `${h.comments} comments`)))),
               dashSec("Releases and tags", li(d.releases.slice(0, 12).map(x => { const r = el("div", "au"); r.append(ghLink("title", x.title, x.url), el("span", "r", x.date)); return r; }))),
-              dashSec(`New issues (${t.issues_opened || 0})`, li(d.new_issues.slice(0, 15).map(n => { const r = dashItem(n.state, ghLink("title", n.title, n.url), [el("span", "kind", `${n.repo}#${n.number}`)], n.author || ""), x = r.querySelector(".extra"); const jb = el("span", "jdbox"); jb.style.margin = "0"; jb.dataset.judge = prKey(n); judgeChips(jb, DASH.judge.get(prKey(n))); x.append(jb); twinChips(x, n.twins); forumChips(x, n.forum); return r; }))),
+              dashSec(`New issues (${t.issues_opened || 0})`, li(d.new_issues.slice(0, 15).map(n => { const r = dashItem(stateIcon("issue", n.state) || n.state, ghLink("title", n.title, n.url), [refLink(`${n.repo}#${n.number}`, n.url)], n.author || ""), x = r.querySelector(".extra"); const jb = el("span", "jdbox"); jb.style.margin = "0"; jb.dataset.judge = prKey(n); judgeChips(jb, DASH.judge.get(prKey(n))); x.append(jb); twinChips(x, n.twins); forumChips(x, n.forum); return r; }))),
               dashSec("Most active", li(d.authors.map(a => { const r = el("div", "au"); r.append(el("b", "", a.author), el("span", "r", [a.prs_merged && `${a.prs_merged} merged`, a.forum_posts && `${a.forum_posts} forum posts`, a.prs_opened && `${a.prs_opened} opened`, a.commits && `${a.commits} commits`, a.comments && `${a.comments} comments`].filter(Boolean).join(" · "))); return r; }))));
   kids.push(cols);
   const fo = d.forum || { new_topics: [], hot_topics: [] };
