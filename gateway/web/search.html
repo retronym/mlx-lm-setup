@@ -156,6 +156,16 @@
   .diffstat .add { color: var(--gh-open); font-weight: 600; } .diffstat .del { color: var(--gh-closed); font-weight: 600; }
   .pr .sub a.who { color: var(--ink); font-weight: 600; text-decoration: none; } .pr .sub a.who:hover { color: #0969da; text-decoration: underline; }
   .rv { display: inline-flex; align-items: center; gap: 2px; }
+  /* GitHub's issue label: the label's own colour, readable text on it; tinted rather than filled in the dark theme, as github.com does */
+  .ghlabel { display: inline-block; font: 500 12px/18px system-ui, -apple-system, sans-serif; padding: 0 7px; border-radius: 2em; border: 1px solid transparent; white-space: nowrap; text-decoration: none;
+             background: var(--lc, #ededed); color: var(--lfg, #1f2328); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .ghlabel.none { background: transparent; color: var(--muted); border-color: var(--line); }
+  a.ghlabel:hover { filter: brightness(.95); }
+  @media (prefers-color-scheme: dark) {
+    .ghlabel { background: color-mix(in srgb, var(--lc, #9198a1) 18%, transparent); color: color-mix(in srgb, var(--lc, #9198a1) 55%, white); border-color: color-mix(in srgb, var(--lc, #9198a1) 30%, transparent); }
+    .ghlabel.none { background: transparent; color: var(--muted); border-color: var(--line); }
+  }
+  .ghlabel.jd { background: transparent; color: var(--muted); border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line)); }
 </style>
 </head>
 <body>
@@ -765,6 +775,14 @@ function stateIcon(kind, state, draft) {
   const g = ghState(kind, state, draft); if (!g) return null;
   const i = octicon(g[0], g[1]); const t = document.createElementNS("http://www.w3.org/2000/svg", "title"); t.textContent = `${g[2]} ${kind === "pr" ? "pull request" : "issue"}`; i.prepend(t); return i;
 }
+function labelEl(name, color, repo) {                                            // a repository label as GitHub draws it, linked to that label's issues and PRs
+  const a = ghLink("ghlabel", name, repo ? `${GITHUB}${repo}/labels/${encodeURIComponent(name)}` : "");
+  if (/^[0-9a-f]{6}$/i.test(color || "")) {
+    const [r, g, b] = [0, 2, 4].map(i => parseInt(color.slice(i, i + 2), 16));
+    a.style.setProperty("--lc", `#${color}`); a.style.setProperty("--lfg", (r * .2126 + g * .7152 + b * .0722) / 255 > .453 ? "#1f2328" : "#fff");      // GitHub's lightness threshold
+  } else a.classList.add("none");
+  a.title = `label: ${name}`; return a;
+}
 function refLink(ref, url, icon) {                                                // `owner/repo#123` as a link; /issues/ redirects to /pull/ for a PR
   const m = /^([\w.-]+\/[\w.-]+)#(\d+)$/.exec(ref);
   const a = ghLink("ref", ref, url || (m ? `${GITHUB}${m[1]}/issues/${m[2]}` : "")); if (icon) a.prepend(icon); return a;
@@ -1036,8 +1054,8 @@ function judgeChips(box, j) {                                                   
   if (!j) return;
   for (const [q, r] of Object.entries(j)) {
     if (!r || typeof r !== "object" || !r.label) continue;
-    const c = el("span", "chip jd", JUDGE_NAMES[r.label] || r.label);
-    c.title = `${q}: ${r.top.map(([k, p]) => `${k} ${Math.round(p * 100)}%`).join(", ")}`;
+    const c = el("span", "ghlabel jd", JUDGE_NAMES[r.label] || r.label);
+    c.title = `model's guess, ${q}: ${r.top.map(([k, p]) => `${k} ${Math.round(p * 100)}%`).join(", ")}`;
     box.append(c);
   }
 }
@@ -1078,7 +1096,7 @@ function prRow(p, multi) {
   const sub = el("div", "sub"), by = el("span"); by.append(p.author ? ghLink("who", p.author, GITHUB + encodeURIComponent(p.author)) : el("b", "", "?")); if (me && p.author === me) by.append(" ", el("span", "chip me", "me")); sub.append(by);
   if (multi) sub.append(el("span", "chip", p.repo));
   if (p.touched) sub.append(Object.assign(el("span", "chip rng", "active in range"), { title: "updated within the selected range" }));
-  for (const l of p.labels) sub.append(el("span", "chip", l));
+  for (const l of p.labels) sub.append(labelEl(l, s?.label_colors?.[l], p.repo));
   if (s?.milestone) sub.append(el("span", "", s.milestone));
   if (s?.base && !/^(main|master|2\.13\.x)$/.test(s.base)) sub.append(el("span", "", `→ ${s.base}`));
   if (s?.requested?.length) sub.append(el("span", "", "requested: " + s.requested.join(", ")));

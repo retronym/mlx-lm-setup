@@ -59,6 +59,10 @@ class PrStateTests(unittest.TestCase):
             n = node(commits={"nodes": [{"commit": {"statusCheckRollup": {"state": rollup} if rollup else None}}]})
             self.assertEqual(ghprstate.state_of(n, 0)["ci"], want)
 
+    def test_label_colours(self):
+        self.assertEqual(ghprstate.state_of(node(labels={"nodes": [{"name": "library:base", "color": "c5def5"}]}), 0)["label_colors"], {"library:base": "c5def5"})
+        self.assertEqual(ghprstate.state_of(node(), 0)["label_colors"], {})
+
     def test_fresh_state_is_not_refetched_but_stale_is(self):
         self.run_refresh({1: node(), 2: node()}); self.calls.clear()
         self.assertEqual(self.run_refresh({1: node(), 2: node()}), 0)
