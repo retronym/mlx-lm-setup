@@ -143,6 +143,22 @@ class FactsTests(unittest.TestCase):
         self.assertEqual([n["number"] for n in f["new_issues"]], ["20"])
 
 
+class RefStatesTests(unittest.TestCase):
+    def test_states_of_known_refs_from_the_links_db(self):
+        import sqlite3, types
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "links").mkdir()
+            con = sqlite3.connect(Path(d) / "links" / "u.db")
+            con.execute("CREATE TABLE nodes(id TEXT PRIMARY KEY, kind TEXT, state TEXT, title TEXT, url TEXT)")
+            con.executemany("INSERT INTO nodes VALUES (?, ?, ?, ?, ?)", [("o/bug#1", "issue", "closed", "t1", "https://github.com/o/bug/issues/1"),
+                                                                         ("commit:o/r@abc", "commit", None, "c", "u")])
+            con.commit(); con.close()
+            cfg = types.SimpleNamespace(data_path=lambda *p: Path(d).joinpath(*p))
+            got = dashboard.ref_states(cfg, types.SimpleNamespace(id="u"), ["o/bug#1", "o/bug#2", "commit:o/r@abc"])
+            self.assertEqual(got, {"o/bug#1": {"kind": "issue", "state": "closed", "title": "t1", "url": "https://github.com/o/bug/issues/1"}})
+            self.assertEqual(dashboard.ref_states(cfg, types.SimpleNamespace(id="missing"), ["o/bug#1"]), {})
+
+
 class JudgeTests(unittest.TestCase):
     """dashjudge: the text the model reads, labels only above the confidence floor, results cached by that text (a changed PR is judged again)."""
     def setUp(self):

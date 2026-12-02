@@ -232,6 +232,25 @@ def forum_links(cfg, uni, keys, limit=2):
         con.close()
 
 
+def ref_states(cfg, uni, refs):
+    """{"owner/repo#N": {kind, state, title, url}} for the issues and PRs named, from the links database the refresh builds (nothing when it has not been
+    built, or for a reference it has no node for), so the dashboard can say whether the issue a PR closes is still open."""
+    path = cfg.data_path("links", f"{uni.id}.db")
+    refs = sorted(set(refs))
+    if not refs or not path.exists():
+        return {}
+    con = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30)
+    try:
+        out = {}
+        for i in range(0, len(refs), 400):
+            part = refs[i:i + 400]
+            for id, kind, state, title, url in con.execute(f"SELECT id, kind, state, title, url FROM nodes WHERE id IN ({','.join('?' * len(part))}) AND kind IN ('issue', 'pr')", part):
+                out[id] = {"kind": kind, "state": state, "title": title, "url": url}
+        return out
+    finally:
+        con.close()
+
+
 def facts(cfg, universe_id=None, projects=None, since=None, until=None, now=None):
     """The dashboard's facts layer for `projects` (default: every project of the universe) over [since, until) (see `check_range`)."""
     since, until = check_range(since, until)
@@ -272,6 +291,9 @@ def facts(cfg, universe_id=None, projects=None, since=None, until=None, now=None
     talk = forum_links(cfg, uni, [f"{o['repo']}#{o['number']}" for o in opens] + [f"{n['repo']}#{n['number']}" for n in new])
     for x in opens + new:
         x["forum"] = talk.get(f"{x['repo']}#{x['number']}", [])
+    known = ref_states(cfg, uni, [r for o in opens for r in o["closes"]])
+    for o in opens:
+        o["closes"] = [{"ref": r, **known.get(r, {})} for r in o["closes"]]
     fetched = [o["state"]["fetched"] for o in opens if o["state"]]
     return {"universe": uni.id, "projects": chosen, "since": since, "until": until, "bucket": "week" if weekly else "day", "totals": dict(tot), "by_project": per,
             "series": [{"date": b, **series.get(b, {})} for b in buckets], "releases": sorted(rel, key=lambda r: r["date"], reverse=True),

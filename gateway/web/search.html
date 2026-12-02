@@ -1088,7 +1088,11 @@ function prRow(p, multi) {
     sub.append(rv);
   }
   if (p.comments) sub.append(el("span", "", `${p.comments} comment${p.comments > 1 ? "s" : ""}`));
-  if (p.closes.length) { const c = el("span", "", "closes "); p.closes.forEach((x, i) => c.append(...(i ? [", "] : []), refLink(x))); sub.append(c); }
+  if (p.closes.length) {                                                          // each closed issue with its own state, as GitHub shows a linked issue
+    const c = el("span", "", "closes ");
+    p.closes.forEach((x, i) => { const a = refLink(x.ref, x.url, stateIcon(x.kind || "issue", x.state)); a.querySelector("svg")?.classList.add("sm"); if (x.title) a.title = `${x.title}${x.state ? ` (${x.state})` : ""}`; c.append(...(i ? [", "] : []), a); });
+    sub.append(c);
+  }
   twinChips(sub, p.twins);
   forumChips(sub, p.forum);
   mid.append(sub); r.append(mid);
